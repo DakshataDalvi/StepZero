@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StepZero — AI Takes the First Step For You</title>
+  <meta name="description" content="StepZero is an autonomous AI productivity agent powered by Gemini that drafts your tasks, emails, and documents — you just review and approve." />
+  <meta property="og:title" content="StepZero — AI Takes the First Step For You" />
+  <meta property="og:description" content="Overcome procrastination with AI that does the work first." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+</head>
+<body>
+
+<!-- Animated Background Orbs -->
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     LANDING PAGE
+     ═══════════════════════════════════════ -->
+<div id="landing" style="display:flex; flex-direction:column;">
+
+  <!-- Navbar -->
+  <nav class="navbar z1">
+    <div class="logo" onclick="void(0)">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">Step<span>Zero</span></span>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme" id="landingThemeBtn">🌙</button>
+      <button class="btn-ghost" onclick="openSettings()">⚙ API Key</button>
+      <button class="btn-ghost" onclick="launchApp()">Open App →</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero z1">
+
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Powered by Gemini 2.0 Flash + Google Workspace
+    </div>
+
+    <h1 class="hero-title">
+      Stop staring at a blank page.<br>
+      <span class="gradient-text">Let AI take Step Zero.</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      StepZero doesn't just remind you of deadlines — it <em>starts</em> your work for you.
+      Drafts written, calendar blocked, emails ready to send. You just review and approve.
+    </p>
+
+    <!-- Main Input -->
+    <div class="hero-input-wrap">
+      <div class="hero-input-glow"></div>
+      <div class="hero-input-box">
+        <input
+          id="heroInput"
+          type="text"
+          placeholder="What do you need to get done? (e.g. Write my project report)"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="btn-primary" id="heroStartBtn" onclick="handleHeroInput()">
+          ⚡ Let AI start it
+        </button>
+      </div>
+    </div>
+
+    <p class="hero-hint">Press <kbd>Enter</kbd> or click to let StepZero take the first step</p>
+
+    <!-- Example Prompt Chips -->
+    <div class="example-prompts">
+      <div class="prompt-chip" onclick="setPrompt('Draft a weekly status update email for my team')">
+        ✉️ Weekly status update
+      </div>
+      <div class="prompt-chip" onclick="setPrompt('Write a project report outline for submission')">
+        📄 Project report outline
+      </div>
+      <div class="prompt-chip" onclick="setPrompt('Block focus time before my exam on Friday')">
+        📅 Block focus time
+      </div>
+      <div class="prompt-chip" onclick="setPrompt('Draft an email to my professor about a deadline extension')">
+        🎓 Professor extension email
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Features -->
+  <section class="features z1">
+    <p class="features-label">How it works</p>
+    <h2 class="features-title">Your AI that acts, not just advises</h2>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon indigo">⚡</div>
+        <div class="feature-title">Zero-to-Draft in Seconds</div>
+        <div class="feature-desc">
+          Tell StepZero what you need. Gemini AI reads the context and writes a complete first draft. You don't even touch the keyboard.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon mint">✓</div>
+        <div class="feature-title">Review &amp; Approve Workflow</div>
+        <div class="feature-desc">
+          You stay in control. The AI does 90% of the work and presents it neatly. Read, tweak, and approve with one click.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon amber">📋</div>
+        <div class="feature-title">Micro-Step Breakdown</div>
+        <div class="feature-desc">
+          Overwhelmed by a 6-hour task? StepZero breaks it into five 5-minute actions so you always know exactly what to do next.
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon rose">🔗</div>
+        <div class="feature-title">Google Workspace Native</div>
+        <div class="feature-desc">
+          Works natively with Gmail, Google Docs, and Google Calendar. Drafts save where you already work — not some new tool.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<!-- /landing -->
+
+<!-- ═══════════════════════════════════════
+     APP SHELL (Dashboard)
+     ═══════════════════════════════════════ -->
+<div id="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo" onclick="goHome()" title="Back to home">
+      <div class="logo-icon" style="width:32px;height:32px;font-size:16px;">⚡</div>
+      <span class="logo-text" style="font-size:18px;">Step<span>Zero</span></span>
+    </div>
+
+    <div class="sidebar-section-label">Your Tasks</div>
+    <div class="sidebar-tasks" id="sidebarTasks"></div>
+
+    <div class="sidebar-bottom">
+      <button class="btn-new-task" onclick="openNewTaskModal()">+ New Task</button>
+    </div>
+  </aside>
+
+  <!-- Main Panel -->
+  <div class="main-panel">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">StepZero Dashboard</div>
+        <div class="topbar-sub">Select a task · Gemini AI handles the first step</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="google-connect-btn" id="gmailTopBtn" onclick="toggleService('gmail')" title="Connect Gmail">✉️ Gmail</button>
+        <button class="google-connect-btn" id="docsTopBtn"  onclick="toggleService('docs')"  title="Connect Docs">📄 Docs</button>
+        <button class="google-connect-btn" id="calTopBtn"   onclick="toggleService('calendar')" title="Connect Calendar">📅 Calendar</button>
+        <button class="btn-ghost" onclick="openSettings()" title="Gemini API settings" style="font-size:13px;padding:8px 14px;">⚙ Settings</button>
+        <button class="theme-toggle" onclick="toggleTheme()" id="appThemeBtn">🌙</button>
+      </div>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="main-content" id="mainContent"></div>
+
+  </div>
+
+</div>
+<!-- /app -->
+
+<!-- ═══════════════════════════════════════
+     NEW TASK MODAL
+     ═══════════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h2 class="modal-title" id="modalTitle">Add a New Task</h2>
+    <p class="modal-sub">Tell StepZero what you need — Gemini AI will draft it for you instantly.</p>
+
+    <form id="newTaskForm" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="taskTitle">What do you need to do?</label>
+        <input class="form-input" id="taskTitle" type="text"
+          placeholder="e.g. Write my internship application email" required />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="taskType">Output Type</label>
+          <select class="form-select" id="taskType">
+            <option value="doc">📄 Google Doc / Report</option>
+            <option value="email">✉️ Email Draft</option>
+            <option value="calendar">📅 Calendar Block</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="taskUrgent">Priority</label>
+          <select class="form-select" id="taskUrgent">
+            <option value="yes">🔴 Urgent</option>
+            <option value="no">🟡 Normal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="taskDue">Due By</label>
+        <input class="form-input" id="taskDue" type="text"
+          placeholder="e.g. Today 11:59 PM, Friday, Tomorrow morning" />
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary">⚡ Add &amp; Let AI Start</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SETTINGS MODAL (API Key)
+     ═══════════════════════════════════════ -->
+<div class="modal-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="settings-modal">
+    <h2 class="modal-title" id="settingsTitle">⚙ Gemini API Settings</h2>
+    <p class="modal-sub">Connect your Gemini API key to enable real AI-generated drafts via Gemini 2.0 Flash.</p>
+
+    <div class="form-group">
+      <label class="form-label" for="settingsApiKey">Your Gemini API Key</label>
+      <input
+        class="api-key-field"
+        id="settingsApiKey"
+        type="password"
+        placeholder="AIza..."
+        autocomplete="off"
+      />
+      <p class="api-hint">
+        🔑 Get your free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">aistudio.google.com</a>.
+        Your key is stored only in your browser's localStorage — never sent to any server except Google's API.
+      </p>
+    </div>
+
+    <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;margin-bottom:20px;">
+      <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">What you get with a real API key:</div>
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.8;">
+        ✓ &nbsp;Live Gemini 2.0 Flash generation with streaming<br>
+        ✓ &nbsp;Context-aware, personalised drafts for every task<br>
+        ✓ &nbsp;Regenerate as many times as you need<br>
+        ✓ &nbsp;100% free tier — 15 requests/minute, no credit card needed
+      </div>
+    </div>
+
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button type="button" class="btn-secondary" onclick="clearApiKey()" style="color:var(--rose);border-color:rgba(244,63,94,0.2);">
+        🗑 Clear Key
+      </button>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn-secondary" onclick="closeSettings()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveSettings()">✓ Save &amp; Activate</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
